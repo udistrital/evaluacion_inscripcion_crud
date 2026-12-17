@@ -159,7 +159,7 @@ func (c *RequisitoProgramaAcademicoController) Put() {
 	id, _ := strconv.Atoi(idStr)
 	v := models.RequisitoProgramaAcademico{Id: id}
 	if err := json.Unmarshal(c.Ctx.Input.RequestBody, &v); err == nil {
-		if err := models.UpdateRequisitoProgramaAcademicoById(&v); err == nil {
+		if err := models.UpdateRequisitoProgramaAcademicoByIdCampos(&v, models.CamposDelCuerpo(c.Ctx.Input.RequestBody, "PuntajeMinimoExamenEstado", "Opcion")); err == nil {
 			c.Ctx.Output.SetStatus(200)
 			c.Data["json"] = v
 		} else {
