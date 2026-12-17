@@ -134,18 +134,37 @@ func GetAllRequisitoProgramaAcademico(query map[string]string, fields []string, 
 
 // UpdateRequisitoProgramaAcademico updates RequisitoProgramaAcademico by Id and returns error if
 // the record to be updated doesn't exist
+//
+// Conserva la firma original: no toca PuntajeMinimoExamenEstado ni Opcion.
+// Para actualizarlos usar UpdateRequisitoProgramaAcademicoByIdCampos.
 func UpdateRequisitoProgramaAcademicoById(m *RequisitoProgramaAcademico) (err error) {
+	return UpdateRequisitoProgramaAcademicoByIdCampos(m, nil)
+}
+
+// UpdateRequisitoProgramaAcademicoByIdCampos actualiza el registro y, además,
+// los campos opcionales PuntajeMinimoExamenEstado y Opcion únicamente si
+// vinieron en el cuerpo (ver CamposDelCuerpo). Una clave ausente no toca la
+// columna; una clave en null la deja en NULL; una clave con valor la actualiza.
+func UpdateRequisitoProgramaAcademicoByIdCampos(m *RequisitoProgramaAcademico, enviados CamposEnviados) (err error) {
 	o := orm.NewOrm()
 	v := RequisitoProgramaAcademico{Id: m.Id}
 	m.FechaModificacion = time_bogota.TiempoBogotaFormato()
 	// ascertain id exists in the database
-	if err = o.Read(&v); err == nil {
-		var num int64
-		if num, err = o.Update(m, "ProgramaAcademicoId", "PorcentajeGeneral", "PorcentajeEspecifico", "PeriodoId", "RequisitoId", "Activo", "FechaModificacion"); err == nil {
+	if err = o.Read(&v); err != nil {
+		return
+	}
+
+	params := orm.Params{}
+	enviados.valorOpcional(params, "PuntajeMinimoExamenEstado", m.PuntajeMinimoExamenEstado)
+	enviados.valorOpcional(params, "Opcion", m.Opcion)
+
+	return actualizarConCamposOpcionales(o, new(RequisitoProgramaAcademico), m.Id, params, func() error {
+		num, errUpdate := o.Update(m, "ProgramaAcademicoId", "PorcentajeGeneral", "PorcentajeEspecifico", "PeriodoId", "RequisitoId", "Activo", "FechaModificacion")
+		if errUpdate == nil {
 			fmt.Println("Number of records updated in database:", num)
 		}
-	}
-	return
+		return errUpdate
+	})
 }
 
 // DeleteRequisitoProgramaAcademico deletes RequisitoProgramaAcademico by Id and returns error if
