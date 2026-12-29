@@ -62,7 +62,7 @@ steps:
     - push
 
 # - name: go_run_test
-#   image: golang:1.18
+#   image: golang:1.26
 #   commands:
 #   - go get -t
 #   - go get github.com/smartystreets/goconvey/convey
@@ -91,7 +91,7 @@ steps:
 #       from_secret: SONAR_TOKEN
 
 # - name: beego_migrate
-#   image: golang:1.18
+#   image: golang:1.26
 #   environment:
 #     PG_MIGRATION_USER:
 #       from_secret: PG_MIGRATION_USER
@@ -112,7 +112,7 @@ steps:
 #     - push
 
 # - name: beego_rollback
-#   image: golang:1.18
+#   image: golang:1.26
 #   environment:
 #     PG_MIGRATION_USER:
 #       from_secret: PG_MIGRATION_USER
@@ -171,7 +171,7 @@ steps:
     - push
 
 - name: update_aws_ecs
-  image: golang:1.18
+  image: golang:1.26
   environment:
     AWS_ACCESS_KEY_ID:
       from_secret: AWS_ACCESS_KEY_ID
